@@ -13,3 +13,20 @@ http://bl.ocks.org/d3noob/a22c42db65eb00d4e369
 - Alle functies apart zetten, code overzichtelijk maken, moeite met data doorgeven via this. Maar robbert geholpen
 - Cirkel specifiek targetten met een event listener (dus alleen die). Properties transformeren met de functie.
 - Transition toevoegen aan deze changes.
+
+## Donderdag
+- Cirkel veranderen in vierkant on click, andere stijling veranderen on click
+- Zorgen dat de position de hele tijd consistent is van de vierkanten. Met transitions duidelijk aangeven waar het bolletje vandaan komt en waar het weer heen gaat.
+- Wiki bijwerken
+
+## Vrijdag 
+- Titel laten verschijnen in vierkant bij on click. Appenden van rectangle en titel op een group. Titel op het juiste moment laten afbreken zodat deze in het vierkant past. Eerst berekent met Javascript, daarna omgezet naar HTML. Titel goed timen zodat deze pas verschijnt nadat het vierkant helemaal is getransformeerd
+- Een foto laten verschijnen in het vierkant. Berekenen of de titel twee regels inneemt en de afbeelding afhankelijk hiervan positioneren.
+
+TODO: 
+- Close button toevoegen
+- Jaartallen afronden
+- Categorie en jaartal toevoegen in tekst
+- Functie schrijven waarbij query wordt aangepast met een mathRandom (op categorie en jaartal)
+- Wheel of Fortune bouwen
+- WIKIIII

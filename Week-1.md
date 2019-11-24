@@ -34,3 +34,6 @@ TODO:
 ## Dilemma 
 - Erachter gekomen dat je geen after kan toevoegen in een d3 gegenereerd element.
 - close button is toegevoegd, maar om hem de hele tijd opnieuw te laten animeren moet ik hem voor elk element appenden. Probleem is dat ik op deze hele groep (het element) al een event listener heb gegeven. Deze overschrijft dus de event listener op de close button, want deze zit in de groep. 
+
+WOEP WOEP
+http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf

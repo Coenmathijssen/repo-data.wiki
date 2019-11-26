@@ -37,3 +37,8 @@ TODO:
 
 WOEP WOEP
 http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf
+
+## Maandag
+- Wheel of Fortune omschrijven naar v4 ipv d3. 
+- Close button opnieuw laten animeren en goed laten werken 
+- Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query.

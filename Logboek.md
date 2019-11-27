@@ -38,7 +38,7 @@ function tooltipOut (div) {
 
 http://bl.ocks.org/d3noob/a22c42db65eb00d4e369
 
-## Woensdag
+## Woensdag - 20-11
 ### Functionaliteit opsplitsen in verschillende stukken en data juist doorgeven.
 Ik heb alle functionaliteiten nu in één functie staan, maar dit is natuurlijk absoluut niet netjes. Zo heb ik alle functies apart gezet en deze aangeroepen in mijn main functie waarin ik de svg's creëer en elementen append met de .enter() en .apend() functies. Vervolgens was het wel zaak om deze data goed door te geven. Hier kwam ik een tijd niet uit, maar toen kwam ik erachter dat je de data ook nog moet doorgeven met een anonymous arrow function om het vervolgens weer door te geven in de functie die je oproept. Robbert heeft mij hierbij op weg kunnen helpen. Dit gaat als volgt:
 ```javascript
@@ -61,6 +61,44 @@ Hierbij kwam ik er ook achter dat je niet gewoon `d3.select(d3.event.target)` mo
 Vervolgens kan ik vrij eenvoudig deze properties gaan aanpassen nu het juiste element is getarget met:
 ```javscript
   selection
+    .select('circle')
+    .classed('circle-active', true)
+    .transition()
+    .duration(500)
+    .attr('r', '100')
+```
+
+Zie hier meer over in [D3](#)
+
+## Donderdag - 21-11
+## Visualisatie verder uitbouwen
+Tot nu toe had ik alleen maar een cirkel die ik kon animeren. Hier kan je niet zoveel aan veranderen behalve de radius, background en de border. Voor mijn visualisatie heb ik een cirkel nodig die verandert in een gerond vierkant, om hier vervolgens nieuwe data in te laten verschijnen. Dus toen begon ik met een vierkant te appenden en hier css properties aan toe te voegen met een class. Zo ontstonden er kleine cirkels die eigenlijk een vierkant waren. Dit komt door de 'rx' die je kan toevoegen (radius van de x-as):
+```javascript
+g.append('rect')
+    .attr('class', 'data-point')
+    .attr('rx', '8')
+    .attr('width', '10')
+    .attr('height', '10')
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+```
+
+Zie hier meer over in [D3](#)
+
+Vervolgens kan je dus op de click de data veranderen met:
+```javascript
+ g.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+```
+
+Nu kan ik deze vierkanten groter maken, de radius minder maken en een transition toevoegen. Ik doe alle stijling met een css-class, behalve de x en y as. Naar mijn mening kan je deze toch beter en soepeler animeren binnen de d3 syntax. Zo komt het als volgt eruit te zien:
+```javascript
+selection
     .select('rect')
     .classed('square-active', true)
     .transition()
@@ -69,16 +107,81 @@ Vervolgens kan ik vrij eenvoudig deze properties gaan aanpassen nu het juiste el
     .attr('y', '280')
 ```
 
-## Donderdag
-- Cirkel veranderen in vierkant on click, andere stijling veranderen on click
-- Zorgen dat de position de hele tijd consistent is van de vierkanten. Met transitions duidelijk aangeven waar het bolletje vandaan komt en waar het weer heen gaat.
-- Wiki bijwerken
+Zie hier meer over in [D3](#)
 
-## Vrijdag 
-- Titel laten verschijnen in vierkant bij on click. Appenden van rectangle en titel op een group. Titel op het juiste moment laten afbreken zodat deze in het vierkant past. Eerst berekent met Javascript, daarna omgezet naar HTML. Titel goed timen zodat deze pas verschijnt nadat het vierkant helemaal is getransformeerd
-- Een foto laten verschijnen in het vierkant. Berekenen of de titel twee regels inneemt en de afbeelding afhankelijk hiervan positioneren.
+### Wiki bijwerken
+Verder was het ook meer dan nodig om mijn wiki weer even bij te werken. Ik merk dat ik zo druk bezig met de code dat ik telkens mijn wiki vergeet bij te werken. Deze heb ik dus weer even (enigszins) geüpdatet. 
 
-TODO: 
+## Weekend (ik was helaas vanaf vrijdag ziek) - 22-11
+Helaas was ik vrijdag ziek geworden door een voedselvergiftiging, met het restje energie wat ik had ben ik vol goede moed doorgegaan met mijn visualisatie. 
+
+### Titel laten verschijnen in vierkant bij on click
+- Nu was het taak om het appenden van rectangle en titel op een group. Dit kan ik vrij simpel doen met de g (mijn selectie van het gehele vierkant met alles erin) .append('text'). Deze tekst moet goed in het vierkant komen. Toen ik de 'text' gebruikte kwam ik erachter dat deze niet netjes afbreekt wanneer het buiten het vierkant treedt. Dit heb ik opgelost door een mooie functie te schrijven die zorgt dat er een break verschijnt in de titel wanneer het meer dan 20 karakters bevat. Daarnaast heb ik met css ervoor gezorgd dat de text pas verschijnt wanneer de animatie van het vierkant klaar is. 
+```javascript
+  // Append title to group
+  g.append('text')
+    .attr('class', 'title')
+    .classed('title-active', false)
+    .html(function (d) {
+      let str = d.title
+      // https://stackoverflow.com/questions/16313903/how-can-i-break-text-in-2-lines-in-d3-js
+      if (str.length > 20) {
+       let txt1 = str.slice(0, 20)
+        txt1 += "<br/>"
+        let txt2 = str.slice(20, str.length)
+        str = txt1+txt2
+        console.log(str)
+      }
+      return str
+    })
+```
+
+Toen kwam ik er helaas (of gelukkig) achter dat wanneer je het foreignObject gebruikt in combinatie met de .html, d3 de tekst wel juist afbreekt wanneer het buiten het vierkant komt. Dus toen werd mijn code:
+```javascript
+// Append title to group
+  g.append('foreignObject')
+    .attr('class', 'title')
+    .classed('title-active', true)
+    .html(function (d) {
+      return d.title
+    })
+```
+
+### Een foto laten verschijnen in het vierkant.
+Hiervoor moest ik eerst natuurlijk weer de foto omzetten naar https met de volgende functie:
+```javascript
+fetchedData.forEach(item => {
+  item.imageLink.value = item.imageLink.value.replace('http', 'https')
+})
+```
+
+Vervolgens heb ik een foto geappend aan de g (het vierkant met alle data). Deze hou ik nog onzichtbaar met een css class. De link wordt doorgegeven met de 'xlink:href'. Deze loopt door de data heen en returned het adres met de https. 
+```javascript
+g.append('image')
+    .attr('xlink:href', function (d) { return d.image })
+    .attr('class', 'img')
+    .classed('img-active', false)
+```
+
+Vervolgens bereken ik bij het laten verschijnen van de image de plaatsing door uit te rekenen of de titel één of twee lines gaat innemen binnen het vierkant. Bij twee lines plaats ik hem een aantal pixels lager. Dt heb ik met de volgende functie gefixt:
+```javascript
+selection
+    .select('image')
+    .classed('img-active', true)
+    .attr('x', '410')
+    // Checking if the title will take up 2 lines or 1 line and placing image accordingly
+    .attr('y', function (d) {
+      if (d.title.length > 20) {
+        return 340
+      } else {
+        return 320
+      }
+    })
+```
+
+Zie hier meer over in [D3](#)
+
+## TODO's voor volgende week: 
 - Close button toevoegen
 - Jaartallen afronden
 - Categorie en jaartal toevoegen in tekst
@@ -90,19 +193,17 @@ TODO:
 - Erachter gekomen dat je geen after kan toevoegen in een d3 gegenereerd element.
 - close button is toegevoegd, maar om hem de hele tijd opnieuw te laten animeren moet ik hem voor elk element appenden. Probleem is dat ik op deze hele groep (het element) al een event listener heb gegeven. Deze overschrijft dus de event listener op de close button, want deze zit in de groep. 
 
-WOEP WOEP
-http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf
-
-## Maandag
+## Maandag - 23-11
 - Wheel of Fortune omschrijven naar v4 ipv d3. 
+http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf
 - Close button opnieuw laten animeren en goed laten werken 
 - Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query.
 
-## Dinsdag
+## Dinsdag - 24-11
 - Wiki
 - Wheel of Fortune en de map samen laten werken in mijn code --> transfer van VizHub naar de code editor.
 
-## Woensdag
+## Woensdag 25-11
 - Afronden naar eeuw. 
 - Het aanmaken van de slices goed laten verlopen door de innerRadius te definen.
 - Kleuren bepalen door te kijken of de index even or odd is.

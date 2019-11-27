@@ -89,7 +89,7 @@ g.append('rect')
     .on('mouseout', result => { tooltipOut(div) })
 ```
 
-Zie hier meer over in [D3](#)
+Zie hier meer over in [D3 map](#)
 
 Vervolgens kan je dus op de click de data veranderen met:
 ```javascript
@@ -107,7 +107,7 @@ selection
     .attr('y', '280')
 ```
 
-Zie hier meer over in [D3](#)
+Zie hier meer over in [D3 map](#)
 
 ### Wiki bijwerken
 Verder was het ook meer dan nodig om mijn wiki weer even bij te werken. Ik merk dat ik zo druk bezig met de code dat ik telkens mijn wiki vergeet bij te werken. Deze heb ik dus weer even (enigszins) geüpdatet. 
@@ -179,7 +179,7 @@ selection
     })
 ```
 
-Zie hier meer over in [D3](#)
+Zie hier meer over in [D3 map](#)
 
 ## TODO's voor volgende week: 
 - Close button toevoegen
@@ -194,10 +194,40 @@ Zie hier meer over in [D3](#)
 - close button is toegevoegd, maar om hem de hele tijd opnieuw te laten animeren moet ik hem voor elk element appenden. Probleem is dat ik op deze hele groep (het element) al een event listener heb gegeven. Deze overschrijft dus de event listener op de close button, want deze zit in de groep. 
 
 ## Maandag - 23-11
-- Wheel of Fortune omschrijven naar v4 ipv d3. 
-http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf
-- Close button opnieuw laten animeren en goed laten werken 
-- Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query.
+### Wheel of Fortune 
+Vanochtend ben ik flink gezegend met een perfect voorbeeld van wat mijn wheel of fortune in mijn visualisatie moet gaan doen. Bl.ocks heeft een goede visualisatie hiervan gemaakt:
+[wheel of fortune](http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf)
+
+Het nadeel is is dat het in d3 v3 is geschreven. Deze is dus verre van werkend binnen mijn eigen code. Maarrr, een goede oefening dus! Ik ben de code gaan doorspitten en heb van alles bekeken hoe dit is veranderd van v3 naar v4. Dit was een behoorlijk klusje, maar uiteindelijk is dit redelijk goed gelukt. Alleen het aanmaken van de slices geeft nog een hele vage error. Op donderdag heb ik dit probleem ook weten te tackelen. Voor de uitgebreide omschrijving, check [D3 wheel of fortune](#)
+
+### Close button opnieuw laten animeren en goed laten werken 
+Uiteindelijk heb ik ervoor gekozen om de close button maar één keer te appenden aan de svg, zodat de aanmaak van elementen zo compact mogelijk blijft. Ik doe dit met een aparte functie (wel zo netjes):
+```javscript
+// Function to append a close button to the svg
+function createCloseButton () {
+  svgSecond
+    .append('circle')
+      .attr('class', 'close')
+      .classed('close-active', false)
+      .attr('r', '12')
+      .attr('cx', '595')
+      .attr('cy', '305')
+      .on('click', (selection) => { resetDataPoint(selection) })
+
+  svgSecond
+    .append('text')
+      .text('x')
+      .attr('class', 'close-text')
+      .classed('close-active', false)
+      .attr('x', '589')
+      .attr('y', '311')
+      .on('click', (selection) => { resetDataPoint(selection) })
+}
+```
+
+Ik maak een cirkel en een tekst element aan (het x'je). Deze geef ik de goede positie met een iets lagere Y as, zodat deze nog mooi omhoog animeert bij het aanklikken van een nieuw data punt. Wanneer deze wordt aangeklikt, wordt er een functie afgevuurd waarbij alle data weer wordt gereset. 
+
+Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query. Deze worden dus met de reset functie weer teruggebracht naar hun originele plek. Doel hiervan is om aan de gebruiker goed te laten zien waar deze vierkanten vandaan komen en naartoe gaan. 
 
 ## Dinsdag - 24-11
 - Wiki

@@ -42,3 +42,12 @@ http://bl.ocks.org/jrue/a2aaf36b3c096925ccbf
 - Wheel of Fortune omschrijven naar v4 ipv d3. 
 - Close button opnieuw laten animeren en goed laten werken 
 - Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query.
+
+## Dinsdag
+- Wiki
+- Wheel of Fortune en de map samen laten werken in mijn code --> transfer van VizHub naar de code editor.
+
+## Woensdag
+- Afronden naar eeuw. 
+- Het aanmaken van de slices goed laten verlopen door de innerRadius te definen.
+- CSS stijling

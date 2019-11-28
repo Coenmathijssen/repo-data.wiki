@@ -1,3 +1,125 @@
+# Proces
+- Ik dacht dat ik het updaten van de data wanneer er aan het spinning wheel is gedraaid vrij snel had gefixt. Eerst had ik in de data van de spinning wheel functies gezet, die af worden gevuurd wanneer dat jaartal wordt gedraaid. Dat heb ik zo in de data geschreven:
+```javascript
+let categories = [
+  { 'year': '11e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[3].values, div) } }, // padding
+  { 'year': '12e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[1].values, div) } },
+  { 'year': '18e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[2].values, div) } },
+  { 'year': '19e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[0].values, div) } }
+]
+```
+
+Vervolgens wordt de functie opgeroepen als de draai is geweest op deze manier:
+```javascript
+// Run function the update function
+      categories[picked].run()
+```
+
+En zo had ik de render() functie geschreven. Ik dacht dat ik er zo was, alleen dit bleek totaal fout te gaan toen ik de data inspecteerde. De data-points gingen opeens naar een andere plek als erop werd geklikt en de data werd niet goed gebruikt in de functie, terwijl ik deze wel goed had doorgegeven. Na lang proberen en na hulp van de **legende Lennart** kwam ik erachter dat ik heleemaal niet newRects moet aanmaken maar gewoon de hele tijd moet doorgaan op één variabele. Deze moet namelijk de hele tijd veranderen. Hierdoor werd niet de juiste data verwijderd en kwam er alleen maar data bij. Hierdoor klopte ook het plotten op de map niet meer en ging mijn hele functie fout. Na deze functie een halve dag te hebben herschreven ging het wel goed. De uiteindelijke functie is te vinden bij het kopje 'stap voor stap'.
+```javascript
+// Render the data points
+function render (selection, newData, div) {
+  // ENTER
+  let rects = selection
+    .selectAll('.data-point')
+    .data(newData)
+    console.log('data: ', newData)
+
+  rects
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+
+  let newRects = rects
+    .enter()
+    .append('g')
+    .attr('class', 'group')
+
+  console.log('g: ', newRects)
+
+  // UPDATE
+  // Append rectangles to group and run tooltip functions
+  newRects.append('rect')
+    .attr('class', 'data-point')
+    .attr('rx', '8')
+    .attr('width', '0')
+    .attr('height', '0')
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+    .transition()
+      .delay((d, i) => { return i * 10 })
+      .duration(1500)
+      .attr('width', '10')
+      .attr('height', '10')
+
+  // Append title to group
+  newRects.append('foreignObject')
+    .attr('class', 'title')
+    .classed('title-active', false)
+    .html(function (d) {
+      return d.title
+    })
+
+  // Append image to group
+  newRects.append('image')
+    .attr('xlink:href', function (d) { return d.image })
+    .attr('class', 'img')
+    .classed('img-active', false)
+
+  // Run function to transform the data point on click
+  newRects.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+  rects.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+
+  // Run function to append a close button to the svg
+  createCloseButton()
+
+  // EXIT
+  rects
+    .exit()
+    .remove()
+}
+```
+- Ook heb ik er voor gekozen om in plaats van het vierkant per data-point groter te maken, naar het midden te verplaatsen en data erin te laten verschijnen het maar één keer aan te maken. Dit bleek uiteindelijk namelijk net te veel moeite en het resultaat was er niet veel beter op. Eerst had ik namelijk dit:
+```javascript
+g.append('rect')
+    .attr('class', 'data-point')
+    .attr('rx', '8')
+    .attr('width', '10')
+    .attr('height', '10')
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+
+g.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+```
+
+```javascript
+selection
+    .select('rect')
+    .classed('square-active', true)
+    .transition()
+    .duration(500)
+    .attr('x', '400')
+    .attr('y', '280')
+```
+Dit bleek niet lekker te werken, de geoLocatie van andere data-punten werden namelijk ook aangetast. Daarom heb ik een functie geschreven die maar één vierkant maakt die verschijnt en animeert on click. Deze is onderaan te vinden.
+
 # Stap voor stap
 ## Enter, update en exit functie 
 Eerst render ik de map. Dit doe ik met de code van Laurens en hier heb ik zelf dus niks aan gedaan.

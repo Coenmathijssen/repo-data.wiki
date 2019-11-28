@@ -334,3 +334,99 @@ function evenOrOddColor (index, color1, color2) {
 }
 ```
 
+## Donderdag 26-1 
+### De data updaten wanneer er aan het spinning wheel is gedraaid
+Ik dacht dat ik dit vrij snel had gefixt. Eerst had ik in de data van de spinning wheel functies gezet, die af worden gevuurd wanneer dat jaartal wordt gedraaid. Dat heb ik zo in de data geschreven:
+```javascript
+let categories = [
+  { 'year': '11e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[3].values, div) } }, // padding
+  { 'year': '12e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[1].values, div) } },
+  { 'year': '18e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[2].values, div) } },
+  { 'year': '19e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[0].values, div) } }
+]
+```
+
+Vervolgens wordt de functie opgeroepen als de draai is geweest op deze manier:
+```javascript
+// Run function the update function
+      categories[picked].run()
+```
+
+En zo had ik de render() functie geschreven. Ik dacht dat ik er zo was, alleen dit bleek totaal fout te gaan toen ik de data inspecteerde. De data-points gingen opeens naar een andere plek als erop werd geklikt en de data werd niet goed gebruikt in de functie, terwijl ik deze wel goed had doorgegeven. Na lang proberen en na hulp van de **legende Lennart** kwam ik erachter dat ik heleemaal niet newRects moet aanmaken maar gewoon de hele tijd moet doorgaan op één variabele. Deze moet namelijk de hele tijd veranderen. Hierdoor werd niet de juiste data verwijderd en kwam er alleen maar data bij. Hierdoor klopte ook het plotten op de map niet meer en ging mijn hele functie fout. Na deze functie een halve dag te hebben herschreven ging het wel goed. De uiteindelijke functie is te vinden op [D3 map](https://github.com/Coenmathijssen/repo-data/wiki/D3-Map).
+```javascript
+// Render the data points
+function render (selection, newData, div) {
+  // ENTER
+  let rects = selection
+    .selectAll('.data-point')
+    .data(newData)
+    console.log('data: ', newData)
+
+  rects
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+
+  let newRects = rects
+    .enter()
+    .append('g')
+    .attr('class', 'group')
+
+  console.log('g: ', newRects)
+
+  // UPDATE
+  // Append rectangles to group and run tooltip functions
+  newRects.append('rect')
+    .attr('class', 'data-point')
+    .attr('rx', '8')
+    .attr('width', '0')
+    .attr('height', '0')
+    .attr('x', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[0]
+    })
+    .attr('y', function (d) {
+      return projection([d.geoLocation.long, d.geoLocation.lat])[1]
+    })
+    .on('mouseover', result => { tooltipIn(result, div) })
+    .on('mouseout', result => { tooltipOut(div) })
+    .transition()
+      .delay((d, i) => { return i * 10 })
+      .duration(1500)
+      .attr('width', '10')
+      .attr('height', '10')
+
+  // Append title to group
+  newRects.append('foreignObject')
+    .attr('class', 'title')
+    .classed('title-active', false)
+    .html(function (d) {
+      return d.title
+    })
+
+  // Append image to group
+  newRects.append('image')
+    .attr('xlink:href', function (d) { return d.image })
+    .attr('class', 'img')
+    .classed('img-active', false)
+
+  // Run function to transform the data point on click
+  newRects.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+  rects.on('click', (selection, data) => { tranformDataPoint(selection, data) })
+
+  // Run function to append a close button to the svg
+  createCloseButton()
+
+  // EXIT
+  rects
+    .exit()
+    .remove()
+}
+
+```
+
+

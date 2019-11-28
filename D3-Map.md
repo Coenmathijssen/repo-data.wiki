@@ -1,5 +1,3 @@
-# Proces
-
 # Stap voor stap
 ## Enter, update en exit functie 
 Eerst render ik de map. Dit doe ik met de code van Laurens en hier heb ik zelf dus niks aan gedaan.

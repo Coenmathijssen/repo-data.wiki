@@ -230,8 +230,24 @@ Ik maak een cirkel en een tekst element aan (het x'je). Deze geef ik de goede po
 Rectangles laten animeren zodat je het verschil ziet bij een nieuwe query. Deze worden dus met de reset functie weer teruggebracht naar hun originele plek. Doel hiervan is om aan de gebruiker goed te laten zien waar deze vierkanten vandaan komen en naartoe gaan. 
 
 ## Dinsdag - 24-11
-- Wiki
-- Wheel of Fortune en de map samen laten werken in mijn code --> transfer van VizHub naar de code editor.
+### Wiki
+Ook vandaag ben ik weer flink bezig geweest met het bijwerken van mijn wiki. Ik heb mijn logboek beter uitgewerkt voor deze week en ik ben iets dieper ingegaan op de materie op andere pagina's.
+
+### Wheel Of Fortune van VizHub naar files
+Nu was het zaak om de code die ik heb geschreven van de fortune wheel ook te laten werken met mijn andere visualisatie. Nadat ik de code erin had verwerkt, werkte mijn close button van mijn visualisatie opeens niet meer. Na lang zoeken kwam ik erachter dat dit lag aan het feit dat ik enter() had gebruikt om de close button te appenden:
+```javscript
+function createCloseButton () {
+  svgSecond
+    .append('circle')
+      .enter()
+      .attr('class', 'close')
+      .classed('close-active', false)
+      .attr('r', '12')
+      .attr('cx', '595')
+      .attr('cy', '305')
+      .on('click', (selection) => { resetDataPoint(selection) })
+```
+Met enter werkt dit niet, omdat ik deze al heb gebruikt in de functie waar ik deze functie aanroep. Daarnaast moest ik de naamgeving van de svg's onderscheiden om het soepel te laten werken. Ook waren css selectors dubbel waardoor het even stuk was. Uiteindelijk heb ik dit allemaal werkend gekregen in één javascript bestand.
 
 ## Woensdag 25-11
 - Afronden naar eeuw. 

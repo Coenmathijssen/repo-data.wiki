@@ -250,7 +250,87 @@ function createCloseButton () {
 Met enter werkt dit niet, omdat ik deze al heb gebruikt in de functie waar ik deze functie aanroep. Daarnaast moest ik de naamgeving van de svg's onderscheiden om het soepel te laten werken. Ook waren css selectors dubbel waardoor het even stuk was. Uiteindelijk heb ik dit allemaal werkend gekregen in één javascript bestand.
 
 ## Woensdag 25-11
-- Afronden naar eeuw. 
-- Het aanmaken van de slices goed laten verlopen door de innerRadius te definen.
-- Kleuren bepalen door te kijken of de index even or odd is.
-- CSS stijling
+Om het spinning wheel goed te laten werken, moet ik al mijn jaartallen afronden naar eeuwen. Zo komen er brede tijdvakken waardoor ik uitgebreidere data kan laten zien. Toen ik hiermee begon, kwam ik er opeens achter dat meer dan 50% van mijn data opeens als NaN terugkwam. Dit was een tegenvaller, want hierdoor moest ik weer mijn hele data cleaning javascript doorlopen om te kijken wat er mis ging. Na een tijd zoeken kwam ik erachter dat er een heel deel van mijn code binnen mijn cleanCharacter functie was verdwenen. Deze heb ik dus opnieuw geschreven:
+```javascript
+  itemDateValue.replace("VOOR", "")
+               .replace("NA", "")
+               .replace("OF", "")
+               .replace("EERDER", "")
+               .replace("INOF", "")
+               .replace("INVOOR", "")
+               .replace("VOORIN", "")
+               .replace("INOPVOOR", "")
+               .replace("OFIN", "")
+               .replace("EIND", "")
+               .replace("BEGIN", "")
+               .replace("MOGELIJK", "")
+               .replace("ORGINEEL", "")
+               .replace("OFEERDER", "")
+               .replace("CA.", "")
+               .replace("CA", "")
+               .replace("EEUW", "")
+               .replace("HELFT", " ")
+               .replace("LAATSTE", "")
+               .replace("KWART", "")
+```
+
+Nu kon ik eindelijk mijn jaartallen omzetten naar afgeronde eeuwen. Hiervoor moet ik eerst een property aanmaken met century: null, om deze vervolgens te vullen:
+```javscript
+return {
+ id: item.cho.value,
+ ...
+ century: null
+}
+```
+
+Daarna heb ik een functie gemaakt om de jaartallen af te ronden. Daarvoor moest ik eerst zorgen dat de jaartallen nooit een NaN zou teruggeven, dan zou deze functie namelijk op z'n bek gaan. Dus heb ik eerst in mijn functie alles eruit gefilterd wat NaN is met:
+```javascript
+const finalArray = array.filter(item => {
+    if (item.year.toString().length === 4 && item.year <= 2019 && item.year >= 0) {
+            return item
+        }
+  })
+```
+Als het jaar dus tussen 0 en 2019 is, dan houd ik het. De rest filter ik eruit.
+
+Vervolgens zet ik het jaartal eerst even tijdelijk om naar een string. Zo kan ik de string splitten op het tweede character (de eeuw). Dan hou ik alleen het eerste gedeelte en plak ik er twee nullen achter. Dit nieuwe getal koppel ik vervolgens aan de property 'century' van het object.
+```javacript
+function convertToCentury (newData) {
+  newData.forEach(item => {
+    let string = item.year.toString()
+    item.century = splitValue(string, 2)
+    console.log(item.century)
+    string = parseInt(string)
+    return string
+  })
+  return newData
+}
+
+splitValue (value, index) {
+  return value.substring(0, index) + '00'
+}
+```
+
+### Aanmaken en stijlen van slices
+Het enige waar ik nog niet uit was gekomen bij het omzetten van het spinning wheel is het juist aanmaken van de slices. Het was een enorm vage error, maar ik ben er nu achter dat D3 op dit moment niet goed kan vinden wat de beginradius en eindradius is. Dat komt omdat het aanmaken van een inner en outer radius met v4 nu anders gaat. Ik heb dat dus opgelost door het om te schrijven naar dit:
+```javascript
+let arc = d3.arc()
+  .innerRadius(0)
+  .outerRadius(r)
+
+waarbij r:
+ r = Math.min(w, h) / 2
+```
+
+Vervolgens was het zaak om de kleuren van de slices af te wisselen. Dit kan ik doen door te berekenen of de index van de slice even of oneven is. Bij even geef ik de ene kleur terug, bij oneven de andere. Ik heb het zo geschreven dat deze code volledig functioneel is:
+```javascript
+// Check if number is even or uneven
+function evenOrOddColor (index, color1, color2) {
+  if (index % 2 === 0) {
+    return color1
+  } else {
+    return color2
+  }
+}
+```
+

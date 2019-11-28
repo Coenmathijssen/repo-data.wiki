@@ -429,4 +429,5 @@ function render (selection, newData, div) {
 
 ```
 
-
+### Wiki schrijven
+Ook heb ik vandaag enorm veel tijd gespendeerd om mijn wiki af te maken. Dit liep as always weer flink achter. Ik heb nu alle verschillende elementen uitgewerkt. 

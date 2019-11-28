@@ -272,7 +272,7 @@ SOFTWARE.
 </html>
 ```
 
-# Van D3 v3 naar v4
+# Van D3 v3 naar v4 en het eigen maken
 Eerst heb ik de code opgesplitst zodat de html, css en javascript gescheiden is. Toen kwam ik erachter data er een behoorlijk aantal dingen anders zijn in v4. Ik ging dus stap voor stap elke error af om te zien wat er anders moest in v4.
 
 ## Color
@@ -346,7 +346,7 @@ Daarnaast vuur ik bovenin de spin functie de functie af die alle data weer reset
   resetDataPoint()
 ```
 
-# Functies anders in v4
+## Functies anders in v4
 
 ### Oud
 In v3 moet je de pie() functie op layout doen:

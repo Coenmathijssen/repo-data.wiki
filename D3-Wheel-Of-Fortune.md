@@ -375,3 +375,178 @@ let arc = d3.arc()
 ```
 
 ### Oud
+
+# Uiteindelijke code
+```javascript
+////////////////// SPINNING WHEEL CODE /////////////////////////
+let padding =
+{
+  top: 20,
+  right: 40,
+  bottom: 0,
+  left: 0
+},
+  w = 350 - padding.left - padding.right,
+  h = 350 - padding.top - padding.bottom,
+  r = Math.min(w, h) / 2,
+  rotation = 0,
+  oldrotation = 0,
+  picked = 100000,
+  oldpick = []
+
+let categories = [
+  { 'year': '11e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[3].values, div) } }, // padding
+  { 'year': '12e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[1].values, div) } },
+  { 'year': '18e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[2].values, div) } },
+  { 'year': '19e eeuw', 'value': 1, run: function () { render(svgSecond, transformedData[0].values, div) } }
+]
+
+let svgFirst = d3.select('#chart')
+  .append('svg')
+  .attr('class', 'spinning-wheel')
+  .data([categories])
+  .attr('width', w + padding.left + padding.right)
+  .attr('height', h + padding.top + padding.bottom)
+
+let container = svgFirst.append('g')
+  .attr('class', 'chartholder')
+  .attr('transform', 'translate(' + (w / 2 + padding.left) + ',' + (h / 2 + padding.top) + ')')
+
+let vis = container
+  .append('g')
+
+let pie = d3.pie().sort(null).value(function (d) { return +1 })
+
+// declare an arc generator function
+let arc = d3.arc()
+  .innerRadius(0)
+  .outerRadius(r)
+
+// select paths, use arc generator to draw
+let arcs = vis.selectAll('g.slice')
+  .data(pie)
+  .enter()
+  .append('g')
+  .attr('class', 'slice')
+
+// Check if number is even or uneven
+function evenOrOddColor (index, color1, color2) {
+  if (index % 2 === 0) {
+    return color1
+  } else {
+    return color2
+  }
+}
+
+arcs.append('path')
+  .attr('fill', function (d, i) {
+    return evenOrOddColor(i, '#B0E0E6', '#ff7373')
+  })
+  .attr('d', function (d) { return arc(d) })
+
+// add the text
+arcs.append('text').attr('transform', function (d) {
+  d.innerRadius = 0
+  d.outerRadius = r
+  d.angle = (d.startAngle + d.endAngle) / 2
+  return 'rotate(' + (d.angle * 180 / Math.PI - 90) + ')translate(' + (d.outerRadius - 10) +')'
+})
+  .attr('text-anchor', 'end')
+  .attr('class', 'spinning-wheel-text')
+  .text(function (d, i) {
+    return categories[i].year
+  })
+
+container.on('click', spin)
+
+function spin (d) {
+  container.on('click', null)
+
+  // Reset all data so it doesn't exist when the data is updated
+  resetDataPoint()
+
+  // Check the previous pick and length of the categories
+  console.log('OldPick: ' + oldpick.length, 'Data length: ' + categories.length)
+
+  //all categories have been spinned
+  if (oldpick.length === categories.length) {
+    console.log('All categories spinned')
+    container.on('click', null)
+    return
+  }
+
+  // Calculate the rotation considering the previous rotation
+  let ps = 360 / categories.length,
+  pieslice = Math.round(2040 / categories.length),
+  rng = Math.floor((Math.random() * 2040) + 360)
+  rotation = (Math.round(rng / ps) * ps)
+  picked = Math.round(categories.length - (rotation % 360) / ps)
+  picked = picked >= categories.length ? (picked % categories.length) : picked
+
+  console.log('picked: ', picked)
+
+  if (oldpick.indexOf(picked) !== -1) {
+    d3.select(this).call(spin)
+    return
+  } else {
+    oldpick.push(picked)
+  }
+
+  rotation += 90 - Math.round(ps / 2)
+
+  // Give it a rotation
+  vis.transition()
+    .duration(3000)
+    .attrTween('transform', rotTween)
+    .on('end', function () {
+      // mark category as seen
+      d3.select('.slice:nth-child(' + (picked + 1) + ') path')
+        .attr('fill', '#B7B7B7')
+
+
+      // Display category in browser
+      d3.select('#question h1')
+        .text(categories[picked].year)
+
+      // Run function the update function
+      categories[picked].run()
+
+
+      // Set old rotation as current one
+      oldrotation = rotation
+
+      // Spin when clicked on the container
+      container.on('click', spin)
+    })
+}
+
+// Create an arrow
+svgFirst.append('g')
+  .attr('transform', 'translate(' + (w + padding.left + padding.right) + ',' + ((h / 2) + padding.top) + ')')
+  .append('path')
+  .attr('d', 'M-' + (r * 0.15) + ',0L0,' + (r * 0.05) + 'L0,-' + (r * 0.05) + 'Z')
+  .style({ 'fill': 'black' })
+
+// Create spin circle
+container.append('circle')
+  .attr('cx', 0)
+  .attr('cy', 0)
+  .attr('r', 40)
+  .attr('class', 'circle-middle')
+
+// Create spin text
+container.append('text')
+  .attr('x', 0)
+  .attr('y', 12)
+  .attr('text-anchor', 'middle')
+  .attr('class', 'spin-text')
+  .text('SPIN')
+
+// Rotate animation
+function rotTween (to) {
+  var i = d3.interpolate(oldrotation % 360, rotation)
+  return function (t) {
+    return 'rotate(' + i(t) + ')'
+  }
+}
+```

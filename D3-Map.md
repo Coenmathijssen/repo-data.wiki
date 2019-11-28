@@ -1,3 +1,7 @@
+# Proces
+
+# Stap voor stap
+## Enter, update en exit functie 
 Eerst render ik de map. Dit doe ik met de code van Laurens en hier heb ik zelf dus niks aan gedaan.
 ```javascript
 function setupMap () {
@@ -82,7 +86,7 @@ Dan begin ik met een enter(), omdat nu alle te verwachten elemtenten worden aang
     .on('mouseout', result => { tooltipOut(div) })
 ```
 
-Vervolgens begin ik met de code die de hele tijd geüpdatet gaat worden als de functie wordt gerunt met nieuwe data. Hierbij maak ik pak ik alle net aangemaakte groups en hier koppel ik opnieuw de data aan. Deze data gaat dus telkens veranderen naar aanleiding van de draai aan de wheel of fortune. Hier append ik de rectangle aan wat het data-punt is op de map. Hier geef ik dan dus ook de geolocatie aan mee zodat deze geplot kan worden. Vervolgens zet ik hier weer de tooltip functie op bij de mouseover en mouseout. Dit omdat de data binnen de tooltip ook moet veranderen wanneer de data wordt geüpdatet. Ook geef ik een transition waarbij de data-points veranderen van een width en height van 0, naar een width en height van 10. Hier geef ik een vertraging op met de delay(). Deze heeft een arrow functie waarbij de delay telkens 10 toeneemt per index. Zo krijgt de gebruiker goed mee waar en hoeveel data-points er verschijnen.
+Vervolgens begin ik met de code die de hele tijd geüpdatet gaat worden als de functie wordt gerunned met nieuwe data. Hierbij maak ik pak ik alle net aangemaakte groups en hier koppel ik opnieuw de data aan. Deze data gaat dus telkens veranderen naar aanleiding van de draai aan de wheel of fortune. Hier append ik de rectangle aan wat het data-punt is op de map. Hier geef ik dan dus ook de geolocatie aan mee zodat deze geplot kan worden. Vervolgens zet ik hier weer de tooltip functie op bij de mouseover en mouseout. Dit omdat de data binnen de tooltip ook moet veranderen wanneer de data wordt geüpdatet. Ook geef ik een transition waarbij de data-points veranderen van een width en height van 0, naar een width en height van 10. Hier geef ik een vertraging op met de delay(). Deze heeft een arrow functie waarbij de delay telkens 10 toeneemt per index. Zo krijgt de gebruiker goed mee waar en hoeveel data-points er verschijnen.
 ```javascript
   // UPDATE
   let groups = d3.selectAll('.group')
@@ -147,5 +151,157 @@ Ook run ik nog een createCloseButton() functie, waarmee er een button wordt aang
 ```javascript
   // Run function to append a close button to the svg
   createCloseButton()
+}
+```
+## Functies aangeroepen in mijn enter, update, exit
+Hierbij heb ik een functie gemaakt die één container creëert waar de data in komt als een element wordt aangeklikt. Dit append ik dus op de direct op de svg. Deze heeft nu nog een container-active: false, omdat deze pas moet verschijnen wanneer transformData() wordt gerunned: dan wordt namelijk een specifiek data-punt geselecteerd en moet informatie hierover verschijnen. De height ga ik animeren, dus deze zet ik op 0. De rx is voor een border-radius van de x op de rectangle.
+```javacript
+function createItemContainer () {
+  svgSecond
+    .append('rect')
+    .attr('class', 'item-container')
+    .classed('container-active', false)
+    .attr('x', '400')
+    .attr('y', '270')
+    .attr('rx', '8')
+    .attr('height', '0')
+}
+```
+
+Vervolgens heb ik een functie die de close button maakt. Ook dit is er net als bovenstaande fucntie maar één keer aangemaakt op de svg, omdat ik er maar één nodig heb. Deze functie is verder niet heel spannend. Het maakt een cirkel aan en plaatst deze op de goede plek in de map.  Ook maakt append het een text element (namelijk een X'je) en plaatst deze ook op de juiste plek in de visualisatie. Wanneer op één van de twee geklikt wordt, wordt de functie resetDataPoint(selection) gerunned. Deze zorgt ervoor dat alle data-punten weer klein worden gemaakt. De titel, image en het vlak worden hierdoor dus weer onzichtbaar. Ik leg deze functie hieronder uit.
+```javascript
+// Function to append a close button to the svg
+function createCloseButton () {
+  svgSecond
+    .append('circle')
+      .attr('class', 'close')
+      .classed('close-active', false)
+      .attr('r', '12')
+      .attr('cx', '595')
+      .attr('cy', '305')
+      .on('click', (selection) => { resetDataPoint(selection) })
+
+  svgSecond
+    .append('text')
+      .text('x')
+      .attr('class', 'close-text')
+      .classed('close-active', false)
+      .attr('x', '589')
+      .attr('y', '311')
+      .on('click', (selection) => { resetDataPoint(selection) })
+}
+```
+## Data transformeren on click.
+Wanneer op een data-point wordt geklikt, wordt onderstaande functie afgevuurd. Deze functie maakt gebruik van de d3.event.currentTarget. Dit zorgt ervoor dat alleen het element (de group) waar op wordt geklikt wordt getarget. Dit is een verschil met gewoon target. Dit omdat als bijvoorbeeld de situatie ontstaat dat je op een element wil klikken waar een onzichtbare div overheen ligt, de div wordt gepakt met de target. Met currentTarget zorg je er dus voor dat ook echt alleen het element wordt gepakt waar op wordt geklikt. Dit zorgde namelijk voor een hoop frustatie. 
+
+```javascript
+// Transform the selected data point to make square larger and make text and image appear
+function tranformDataPoint (selection, data) {
+  // https://stackoverflow.com/questions/38297185/get-reference-to-target-of-event-in-d3-in-high-level-listener
+  console.log('clicked item ', d3.event.currentTarget)
+  console.log('clicked item ', selection)
+
+  // // Resetting all transformations before starting a new one
+  // console.log('joe ', data)
+  resetDataPoint(data)
+
+  let current = d3.select(d3.event.currentTarget)
+```
+
+Vervolgens target ik de titel, maak ik de class active waardoor deze verschijnt en verander ik de x en y zodat deze op de juiste plek binnen de rectangle terecht komt. Voor image idem dito. Het verschil met image is dat ik bereken of de titel meer dan 20 karakters heeft. Wanneer dit namelijk zo is, dan breekt deze af en moet ik de y lager op de map zetten. Dat doet die functie dus.
+```javascript
+  // Tranform title
+  current
+    .select('foreignObject')
+    .classed('title-active', true)
+    .attr('x', '410')
+    .attr('y', '290')
+
+  // Transform image
+  current
+    .select('image')
+    .classed('img-active', true)
+    .attr('x', '410')
+    // Checking if the title will take up 2 lines or 1 line and placing image accordingly
+    .attr('y', function (d) {
+      if (d.title.length > 20) {
+        return 340
+      } else {
+        return 320
+      }
+    })
+```
+
+Vervolgens verander ik de class van de container waar de informatie in komt te staan zodat deze verschijnt. Ook verander ik de height en geef ik een transition hierop, zodat deze mooi omhoog schuift als animatie. Als laatste run ik hierin een transformCloseButton() functie waarmee ik ook de close button laat verschijnen. Deze is wederom hieronder uitgelegd.
+```javascript
+  d3.select('.item-container')
+    .classed('container-active', true)
+    .transition()
+    .duration(500)
+    .attr('height', '220px')
+
+  // Function to transform the close button
+  transformCloseButton()
+}
+```
+
+Met deze functie zet ik de x en y van de cirkel en het x'je op de juiste plek. Eerst zet ik de y iets lager. Om hem vervolgens met een transition omhoog te laten schuiven. Dit geeft een mooi effect. Ook verander ik de classes naar true om hem te laten verschijnen. 
+```javascript
+function transformCloseButton () {
+  // Change class and y and x for the circle element
+  d3.select('.close')
+    .classed('close-active', false)
+    .attr('r', '12')
+    .attr('cx', '595')
+    .attr('cy', '305')
+    .classed('close-active', true)
+    .transition()
+      .duration(300)
+      .attr('cx', '595')
+      .attr('cy', '280')
+      .delay(500)
+
+  // Change class and y and x for the text element
+  d3.select('.close-text')
+    .classed('close-active', false)
+    .attr('x', '589')
+    .attr('y', '311')
+    .classed('close-active', true)
+    .transition()
+      .duration(300)
+      .attr('x', '589')
+      .attr('y', '286')
+      .delay(500)
+}
+```
+
+## Data resetten on click
+Deze functie wordt op twee instanties uitgevoerd. De eerste: wanneer een data-point wordt aangeklikt. Eerst moet alles worden gereset (dus het data-point wat al open stond) om daarna het nieuwe data-point te transformeren. De tweede: als de close button wordt ingedrukt.
+
+```javascript
+function resetDataPoint (data) {
+   d3.select('.item-container')
+    .classed('container-active', false)
+    .transition()
+    .duration(500)
+    .attr('height', '0px')
+
+  // Reset all text elements
+  svgSecond.selectAll('foreignObject')
+    .classed('title-active', false)
+
+  // Reset all image elements
+  svgSecond.selectAll('image')
+    .classed('img-active', false)
+
+    // Reset all image elements
+  svgSecond.selectAll('.data-point')
+    .classed('rect-active', false)
+
+  // Reset close button
+  svgSecond.selectAll('circle')
+    .classed('close-active', false)
+  svgSecond.selectAll('.close-text')
+    .classed('close-active', false)
 }
 ```

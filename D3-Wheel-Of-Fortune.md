@@ -305,7 +305,7 @@ arcs.append('path')
   })
 ```
 
-## Data en functies
+## Data en eigen functies
 De data array was natuurlijk ook anders. Deze was eerst:
 ### Oud
 ```javascript
@@ -346,4 +346,32 @@ Daarnaast vuur ik bovenin de spin functie de functie af die alle data weer reset
   resetDataPoint()
 ```
 
-#
+# Functies anders in v4
+
+### Oud
+In v3 moet je de pie() functie op layout doen:
+```javascript
+var pie = d3.layout.pie().sort(null).value(function(d){return 1;});
+```
+
+### Nieuw
+In v4 hoeft dit niet meer
+```javascript
+let pie = d3.pie().sort(null).value(function (d) { return +1 })
+```
+
+### Oud
+In v3 moet je de arc() functie op de svg doen, in v4 hoeft dat niet. Daarnaast is in dit voorbeeld geen innerRadius gegeven. In v3 werkt dat dan nog gewoon.
+```javascript
+var arc = d3.svg.arc().outerRadius(r)
+``` 
+
+### Nieuw
+In v4 gaat de code dan op zijn plaat. Dit gaf een enorm vage error waar ik dus ook heel lang over deed om het op te lossen. Uiteindelijk kwam ik er dus achter dat een innerRadius aangegeven moet worden in v4. Gelukkig is de innerRadius altijd 0 als het geen donut chart betreft. 
+```javascript
+let arc = d3.arc()
+  .innerRadius(0)
+  .outerRadius(r)
+```
+
+### Oud

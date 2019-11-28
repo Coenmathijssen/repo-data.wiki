@@ -278,6 +278,7 @@ function transformCloseButton () {
 ## Data resetten on click
 Deze functie wordt op twee instanties uitgevoerd. De eerste: wanneer een data-point wordt aangeklikt. Eerst moet alles worden gereset (dus het data-point wat al open stond) om daarna het nieuwe data-point te transformeren. De tweede: als de close button wordt ingedrukt.
 
+De functie doet eigenlijk de hele tijd hetzelfde. Het selecteerd alle, titels, images, data-points, de close-button en de container en zet de classes weer op false zodat ze verdwijnen. De container geef ik nog een animatie naar height 0. Zodat dit er strak uitziet.
 ```javascript
 function resetDataPoint (data) {
    d3.select('.item-container')
